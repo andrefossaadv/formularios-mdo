@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Formulário 2 · Setores e funções · Medidor de Desempenho Ordinário</title>
+
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&family=Newsreader:opsz,wght@6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#0D0D0D;--ink:#fff;--muted:#BDBDBD;--line:#2E2E2E;--gold:#D3AA5C;--gold-line:#5E4A22;--accent-soft:#2A2213;
+  --warn:#E8B45A;--warn-soft:#2B2210;--warn-ink:#F3D9A8;--bad:#F08A82;--bad-soft:#331817;--ok:#86CC88;--ok-soft:#14281A;--field:#000;--on-accent:#000;--radius:3px;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:26px 18px 60px}
+.brandbar{border-bottom:1px solid var(--gold)}
+.brandbar .in{max-width:900px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}.brand .g{fill:var(--gold)}
+.brand .nm{display:flex;flex-direction:column;line-height:1.15}.brand .nm b{font:500 20px Newsreader,Georgia,serif}.brand .nm span{font-size:11px;color:var(--muted)}
+.side{font-size:12px;color:var(--muted)}
+.kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:600}
+h1{font:500 30px/1.15 Newsreader,Georgia,serif;margin:6px 0 8px}
+h2{font:500 21px/1.25 Newsreader,Georgia,serif;margin:0 0 6px}
+h3{font-size:15px;margin:14px 0 6px}
+.lead{color:var(--muted);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--gold-line);border-top:2px solid var(--gold);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.hint{color:var(--muted);font-size:13px;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+#campos{align-items:flex-start}
+.f{display:flex;flex-direction:column;gap:4px;min-width:170px;flex:1}
+.f.wide{flex-basis:100%}
+.f>span{font-size:12px;font-weight:600;color:var(--muted)}
+.f small{font-size:11.5px;color:var(--muted)}
+input,select,textarea{font:16px "IBM Plex Sans",system-ui,sans-serif;padding:8px 9px;border:1px solid var(--line);border-radius:var(--radius);background:var(--field);color:var(--ink);width:100%}
+textarea{min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--gold)}
+input.err,textarea.err{border-color:var(--bad)}
+.btn{min-height:44px;font:600 14px "IBM Plex Sans",system-ui,sans-serif;padding:9px 14px;border-radius:var(--radius);border:1px solid var(--gold);background:var(--gold);color:var(--on-accent);cursor:pointer}
+.btn.sec{background:var(--card);color:var(--gold)}
+.btn:disabled{opacity:.5;cursor:default}
+.mini{font:500 12px "IBM Plex Sans",system-ui,sans-serif;padding:3px 8px;border-radius:var(--radius);border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+.note{background:var(--warn-soft);color:var(--warn-ink);border-radius:var(--radius);padding:9px 12px;font-size:13px;margin:10px 0}
+.note.info{background:var(--accent-soft);color:#F1E3C4;border-left:3px solid var(--gold)}
+.msg{font-size:13px;margin-top:4px}.msg.ok{color:var(--ok)}.msg.warn{color:var(--warn)}.msg.bad{color:var(--bad)}
+.setor{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:var(--radius);padding:14px;margin:12px 0}
+.setor-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fn{display:flex;gap:8px;align-items:flex-end;margin:6px 0}
+.fn .f{min-width:120px}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:10px 0}.check input{width:auto;margin-top:4px;accent-color:var(--gold)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;font-size:12.5px}
+.steps span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted)}
+.steps span.done{border-color:var(--ok);color:var(--ok)}
+.code{font:16px "IBM Plex Mono",monospace;letter-spacing:.04em;color:var(--gold);word-break:break-all}
+.mono{font:12px "IBM Plex Mono",monospace;word-break:break-all;color:var(--muted)}
+.legal{font-size:12.5px;color:var(--muted)}
+.legal p{margin:6px 0}
+.foot{max-width:900px;margin:0 auto;padding:16px 18px 30px;border-top:1px solid var(--gold-line);font-size:12px;color:var(--muted)}
+#comprovante{display:none}
+.mini{min-height:34px}
+@media (max-width:600px){.wrap{padding:18px 12px 48px}h1{font-size:25px}.card{padding:14px}.f{min-width:0;flex-basis:100%}.row .btn{flex:1 1 100%}.fn{flex-wrap:wrap}.fn .f{flex-basis:calc(50% - 8px)!important}.brandbar .side{display:none}.code{font-size:15px}}
+.arq{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:var(--radius);padding:10px 12px;margin:8px 0;font-size:13.5px}
+.arq.bad{border-left-color:var(--bad)}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.p-ok{background:var(--ok-soft);color:var(--ok)}.p-bad{background:var(--bad-soft);color:var(--bad)}.p-warn{background:var(--warn-soft);color:var(--warn)}
+table.v{width:100%;border-collapse:collapse;font-size:13.5px}table.v th,table.v td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}table.v th{width:36%;color:var(--muted);font-weight:600}
+a{color:var(--gold)}
+@media print{
+  :root{--bg:#fff;--card:#fff;--ink:#000;--muted:#444;--line:#bbb;--gold:#9A7225;--gold-line:#9A7225;color-scheme:light}
+  .noprint,.wrap>.card,.steps,.lead,.wrap>.kicker,.wrap>h1{display:none!important}
+  #comprovante{display:block!important}
+  html,body{background:#fff;color:#000}
+  .brandbar{border-bottom:2px solid #9A7225}
+  #comprovante table{width:100%;border-collapse:collapse;font-size:12px}
+  #comprovante th,#comprovante td{border-bottom:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}
+  #comprovante h2{margin-top:18px}
+}
+</style>
+
+</head>
+<body>
+<header class="brandbar"><div class="in"><div class="brand" role="img" aria-label="André Fossá, Assessoria e Consultoria Jurídica Trabalhista"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="27" width="8" height="17" fill="currentColor"/><rect x="20" y="21" width="8" height="23" fill="currentColor"/><rect x="35" y="16" width="8" height="28" fill="currentColor"/><rect class="g" x="35" y="4" width="8" height="12"/><line x1="1" y1="16" x2="47" y2="16" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2.4"/></svg><div class="nm"><b>André Fossá</b><span>Assessoria e Consultoria Jurídica Trabalhista</span></div></div><div class="side">OAB/SC 33.378</div></div></header>
+
+<div class="wrap">
+
+
+  <div class="kicker">Medidor de Desempenho Ordinário · formulário 2 de 3</div>
+  <h1>Setores, atividades e funções</h1>
+  <p class="lead">Para quem acompanha o trabalho na ponta: supervisor, encarregado, mestre de obras ou gerente de produção. Cada responsável preenche os setores que conhece. O formulário funciona neste arquivo, no seu navegador, sem internet e sem cadastro. Ao final, você baixa um arquivo de respostas e o entrega a quem vai validar pela empresa (formulário 3).</p>
+
+
+
+  <div class="card noprint">
+    <h2>Antes de começar</h2>
+    <div class="legal">
+      <p><b>Para que servem estes dados.</b> Para cadastrar a empresa e a estrutura de setores e funções no Medidor de Desempenho Ordinário, ferramenta usada pelo escritório André Fossá na consultoria prestada à empresa (Lei 13.709/2018, art. 6º, I, e art. 9º).</p>
+
+
+      <p><b>Dados pessoais pedidos.</b> Só o seu nome e cargo. <b>Não escreva nomes de empregados</b>: descreva o trabalho, não as pessoas.</p>
+
+
+      <p><b>Não informe</b> dados de saúde, diagnósticos, atestados ou listas nominais de empregados.</p>
+      <p><b>Onde os dados ficam.</b> Enquanto você preenche, só neste navegador, nesta máquina. Depois, nos arquivos entregues ao escritório, que os guarda no Medidor, de acesso restrito ao escritório. Dúvidas e pedidos sobre esses dados, inclusive para acessar, corrigir ou excluir (art. 18): escritório André Fossá, e-mail andre@andrefossa.adv.br, telefone e WhatsApp (49) 99192-1618.</p>
+      <p><b>Como funciona o conjunto.</b> Formulário 1: dados cadastrais, pelo administrativo. Formulário 2: setores e funções, por quem acompanha a produção (pode haver um arquivo por responsável). Formulário 3: o sócio, diretor ou administrador abre os arquivos 1 e 2, confere, confirma e assina o PDF gerado. Cada arquivo leva data, hora e um código de conferência que denuncia qualquer alteração.</p>
+    </div>
+
+    <div class="row noprint" style="margin-top:10px">
+      <button class="btn sec" type="button" id="b-abrir">Continuar um arquivo já salvo</button>
+      <input type="file" id="in-abrir" accept=".json,.txt,application/json,text/plain" hidden>
+      <span class="msg" id="m-rasc"></span>
+    </div>
+
+  </div>
+
+  <form id="form" autocomplete="off" novalidate>
+
+
+  <div class="card noprint">
+    <h2>Empresa</h2>
+    <p class="hint">Serve para juntar este arquivo aos outros da mesma empresa.</p>
+    <div class="row">
+      <label class="f"><span>Nome da empresa</span><input name="emp_nome"></label>
+      <label class="f"><span>CNPJ (se souber)</span><input name="emp_cnpj"><span class="msg" id="m-cnpj"></span></label>
+    </div>
+  </div>
+  <div class="card noprint">
+    <h2>Setores, atividades e funções</h2>
+    <p class="hint">Um bloco por setor ou equipe que você acompanha. A descrição das atividades é a parte mais importante: diga o que o setor faz no dia a dia, as tarefas principais, os processos, os equipamentos e o ambiente de trabalho (NR-1, item 1.5.7.3.2, alíneas "a" e "b"). Descreva o trabalho normal, o que se espera de rotina, sem metas de prêmio.</p>
+    <div id="setores"></div>
+    <button class="btn sec" type="button" id="b-setor">Acrescentar setor</button>
+    <h3>Quem preencheu</h3>
+    <div class="row">
+      <label class="f"><span>Nome</span><input name="rnome"></label>
+      <label class="f"><span>Cargo (ex.: supervisor de produção)</span><input name="rcargo"></label>
+    </div>
+    <label class="check"><input type="checkbox" name="rok"><span>Confirmo que as descrições e as funções acima correspondem ao trabalho que esses setores realmente executam.</span></label>
+  </div>
+
+
+  </form>
+
+  <div class="card noprint">
+    <h2>Gerar o arquivo de respostas</h2>
+
+    <p class="hint">O arquivo é gerado neste aparelho. Entregue-o a quem vai validar pela empresa (sócio, diretor ou administrador), que o abrirá no formulário 3. Se o escritório pedir, envie-o também ao escritório com o código de conferência escrito na mensagem.</p>
+
+
+    <div class="row">
+      <button class="btn" type="button" id="b-gerar">Conferir e gerar</button>
+<button class="btn sec" type="button" id="b-rasc">Baixar rascunho para continuar depois</button><button class="btn sec" type="button" id="b-limpar">Limpar o formulário</button>
+    </div>
+    <div id="erros"></div>
+    <div id="saida"></div>
+  </div>
+
+  <div id="comprovante"></div>
+</div>
+<footer class="foot">André Fossá · Assessoria e Consultoria Jurídica Trabalhista · OAB/SC 33.378 · andre@andrefossa.adv.br · (49) 99192-1618 · Medidor de Desempenho Ordinário, formulário 2, versão 2.1. Documento de gestão, não parecer jurídico.</footer>
+
+<script>
+{
+const MODO='setor',FORM_VERSAO='2.1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- SHA-256 ---------- */
+function sha256js(str){
+  const bytes=new TextEncoder().encode(str);const H=[],K=[];let n=2,c=0;
+  const frac=x=>((x-Math.floor(x))*4294967296)|0;
+  outer:while(c<64){for(let d=2;d*d<=n;d++)if(n%d===0){n++;continue outer;}if(c<8)H[c]=frac(Math.pow(n,1/2));K[c]=frac(Math.cbrt(n));c++;n++;}
+  const l=bytes.length,bl=((l+9+63)>>6)<<6,m=new Uint8Array(bl);m.set(bytes);m[l]=0x80;
+  const bits=l*8;const dv=new DataView(m.buffer);dv.setUint32(bl-4,bits>>>0);dv.setUint32(bl-8,Math.floor(bits/4294967296));
+  const w=new Int32Array(64),r=(x,k)=>(x>>>k)|(x<<(32-k));
+  for(let i=0;i<bl;i+=64){
+    for(let j=0;j<16;j++)w[j]=dv.getInt32(i+j*4);
+    for(let j=16;j<64;j++){const a=w[j-15],b=w[j-2];w[j]=(w[j-16]+(r(a,7)^r(a,18)^(a>>>3))+w[j-7]+(r(b,17)^r(b,19)^(b>>>10)))|0;}
+    let [A,B,C,D,E,F,G,Hh]=H;
+    for(let j=0;j<64;j++){const t1=(Hh+(r(E,6)^r(E,11)^r(E,25))+((E&F)^(~E&G))+K[j]+w[j])|0,t2=((r(A,2)^r(A,13)^r(A,22))+((A&B)^(A&C)^(B&C)))|0;Hh=G;G=F;F=E;E=(D+t1)|0;D=C;C=B;B=A;A=(t1+t2)|0;}
+    H[0]=(H[0]+A)|0;H[1]=(H[1]+B)|0;H[2]=(H[2]+C)|0;H[3]=(H[3]+D)|0;H[4]=(H[4]+E)|0;H[5]=(H[5]+F)|0;H[6]=(H[6]+G)|0;H[7]=(H[7]+Hh)|0;
+  }
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+async function sha256(str){
+  try{if(crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}}catch(e){}
+  return sha256js(str);
+}
+
+
+/* ---------- PDF simples, gerado no navegador, sem bibliotecas externas ---------- */
+const PDFW=595.28,PDFH=841.89,PM=50;
+const WIN={'€':128,'‚':130,'ƒ':131,'„':132,'…':133,'†':134,'‡':135,'ˆ':136,'‰':137,'Š':138,'‹':139,'Œ':140,'Ž':142,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'˜':152,'™':153,'š':154,'›':155,'œ':156,'ž':158,'Ÿ':159};
+function winAnsi(s){let o='';for(const ch of String(s??'').normalize('NFC')){const c=ch.codePointAt(0);if(ch==='\t')o+=' ';else if(ch==='\n')o+='\n';else if(c<32)continue;else if(c<127||(c>=160&&c<=255))o+=ch;else if(WIN[ch])o+=String.fromCharCode(WIN[ch]);else o+='?';}return o;}
+function largura(s,tam,negrito,mono){if(mono)return s.length*tam*0.6;let w=0;for(const ch of s){let k;
+  if(' '===ch)k=.278;else if('il.,:;\'!|'.includes(ch)||ch==='\xed'||ch==='\xec')k=.25;else if('fjrtI()[]-'.includes(ch))k=.34;else if('mwMW'.includes(ch))k=.86;else if(/[0-9]/.test(ch))k=.556;else if(ch>='A'&&ch<='Z'||/[\xc0-\xdd]/.test(ch))k=.69;else k=.54;w+=k;}
+  return w*tam*(negrito?1.06:1);}
+function quebra(txt,tam,max,negrito,mono){const out=[];String(txt).split('\n').forEach(par=>{let linha='';par.split(' ').forEach(p=>{const t=linha?linha+' '+p:p;
+  if(largura(t,tam,negrito,mono)<=max){linha=t;return;}if(linha)out.push(linha);
+  if(largura(p,tam,negrito,mono)>max){let r='';for(const ch of p){if(largura(r+ch,tam,negrito,mono)>max){out.push(r);r='';}r+=ch;}linha=r;}else linha=p;});out.push(linha);});return out;}
+const pdfEsc=s=>s.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+function geraPDF(blocos,titulo){const pags=[];let ops,y;
+  const nova=()=>{ops=[];pags.push(ops);y=PDFH-PM;
+    ops.push('0.604 0.447 0.145 RG 1 w',`${PM} ${PDFH-PM-24} m ${PDFW-PM} ${PDFH-PM-24} l S`);
+    txt(winAnsi('André Fossá'),PM,PDFH-PM-10,13,'F2','0 0 0');txt(winAnsi('Assessoria e Consultoria Jurídica Trabalhista'),PM+88,PDFH-PM-10,8.5,'F1','0.3 0.3 0.3');
+    txt('OAB/SC 33.378',PDFW-PM-62,PDFH-PM-10,8.5,'F1','0.3 0.3 0.3');y=PDFH-PM-46;};
+  const txt=(s,x,yy,t,f,cor)=>ops.push(`BT /${f} ${t} Tf ${cor||'0 0 0'} rg ${x.toFixed(2)} ${yy.toFixed(2)} Td (${pdfEsc(s)}) Tj ET`);
+  const precisa=h=>{if(y-h<PM+24)nova();};
+  nova();
+  for(const b of blocos){
+    if(b.t==='h1'){precisa(30);quebra(winAnsi(b.v),17,PDFW-2*PM,true).forEach(l=>{precisa(22);txt(l,PM,y-17,17,'F2');y-=22;});y-=4;}
+    else if(b.t==='h2'){precisa(36);y-=8;quebra(winAnsi(b.v),12.5,PDFW-2*PM,true).forEach(l=>{txt(l,PM,y-12.5,12.5,'F2','0.48 0.35 0.11');y-=17;});ops.push('0.75 0.75 0.75 RG 0.5 w',`${PM} ${y+2} m ${PDFW-PM} ${y+2} l S`);y-=6;}
+    else if(b.t==='h3'){precisa(26);y-=4;quebra(winAnsi(b.v),10.5,PDFW-2*PM,true).forEach(l=>{precisa(15);txt(l,PM,y-10.5,10.5,'F2');y-=15;});}
+    else if(b.t==='p'||b.t==='mono'||b.t==='small'){const t=b.t==='small'?8:b.t==='mono'?8.5:10,f=b.t==='mono'?'F3':b.b?'F2':'F1',lh=t*1.38;
+      quebra(winAnsi(b.v),t,PDFW-2*PM,!!b.b,b.t==='mono').forEach(l=>{precisa(lh);txt(l,PM,y-t,t,f,b.t==='small'?'0.3 0.3 0.3':'0 0 0');y-=lh;});y-=5;}
+    else if(b.t==='kv'){const kw=170,vw=PDFW-2*PM-kw-8;for(const [k,v] of b.v){const lk=quebra(winAnsi(k),9,kw,true),lv=quebra(winAnsi(v),9.5,vw,false),n=Math.max(lk.length,lv.length),h=n*12.5+6;
+      if(h<PDFH-2*PM-70)precisa(h);let yy=y;for(let i=0;i<n;i++){precisa(12.5);if(lk[i])txt(lk[i],PM,y-9.5,9,'F2','0.25 0.25 0.25');if(lv[i])txt(lv[i],PM+kw+8,y-9.5,9.5,'F1');y-=12.5;}
+      ops.push('0.82 0.82 0.82 RG 0.4 w',`${PM} ${y-2} m ${PDFW-PM} ${y-2} l S`);y-=6;}y-=4;}
+    else if(b.t==='gap'){y-=b.v||10;}
+    else if(b.t==='assin'){precisa(70);y-=40;ops.push('0 0 0 RG 0.6 w',`${PM} ${y} m ${PM+260} ${y} l S`);y-=13;txt(winAnsi(b.v),PM,y,9.5,'F1');y-=16;}}
+  const n=pags.length;pags.forEach((o,i)=>{ops=o;txt(winAnsi(`${titulo} · página ${i+1} de ${n}`),PM,PM-18,7.5,'F1','0.35 0.35 0.35');});
+  /* montagem */
+  const objs=[];const add=s=>{objs.push(s);return objs.length;};
+  const fontes=[add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'),add('<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>')];
+  const paginasId=objs.length+1+2*n+1;const kids=[];
+  pags.forEach(o=>{const c=o.join('\n');const cid=add(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
+    kids.push(add(`<< /Type /Page /Parent ${paginasId} 0 R /MediaBox [0 0 ${PDFW} ${PDFH}] /Resources << /Font << /F1 ${fontes[0]} 0 R /F2 ${fontes[1]} 0 R /F3 ${fontes[2]} 0 R >> >> /Contents ${cid} 0 R >>`));});
+  const info=add(`<< /Title (${pdfEsc(winAnsi(titulo))}) /Producer (Medidor de Desempenho Ordinario) /CreationDate (D:${new Date().toISOString().replace(/[-:T]/g,'').slice(0,14)}Z) >>`);
+  const pid=add(`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${n} >>`);if(pid!==paginasId)throw new Error('PDF: numeração inconsistente');
+  const cat=add(`<< /Type /Catalog /Pages ${pid} 0 R >>`);
+  let s='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const off=[];objs.forEach((o,i)=>{off.push(s.length);s+=`${i+1} 0 obj\n${o}\nendobj\n`;});
+  const xref=s.length;s+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u;}
+/* baixar e compartilhar */
+function baixaBlob(nome,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);}
+function podeCompartilhar(nome,blob){try{if(!navigator.canShare)return null;for(const tipo of [blob.type,'text/plain']){const f=new File([blob],nome,{type:tipo});if(navigator.canShare({files:[f]}))return f;}}catch(e){}return null;}
+async function compartilha(nome,blob,texto){const f=podeCompartilhar(nome,blob);if(!f){baixaBlob(nome,blob);return 'baixado';}
+  try{await navigator.share({files:[f],title:nome,text:texto});return 'compartilhado';}catch(e){if(e&&e.name==='AbortError')return 'cancelado';baixaBlob(nome,blob);return 'baixado';}}
+
+const REGIMES=['','Simples Nacional','MEI','Lucro Presumido','Lucro Real','Imune ou isenta','Outro'];
+const CAMPOS=[
+ ['razao','Razão social','text','Como no cartão CNPJ.'],
+ ['fantasia','Nome fantasia'],
+ ['cnpj','CNPJ','text','14 dígitos, com ou sem pontuação.'],
+ ['ie','Inscrição estadual'],['im','Inscrição municipal'],
+ ['cnae','CNAE principal','text','Código de 7 dígitos do cartão CNPJ (ex.: 4930-2/02).'],
+ ['cnaepre','CNAE da atividade que ocupa mais trabalhadores','text','Só se for diferente do principal. Serve ao RAT e à NR-4.'],
+ ['cnaesec','CNAEs secundários (um por linha)','textarea'],
+ ['fap','FAP vigente','text','Ex.: 1,2345. Consulte com o contador. Deixe em branco se não souber.'],
+ ['regime','Regime tributário','regime'],
+ ['porte','Porte','porte','MEI, ME ou EPP pela Lei Complementar 123/2006.'],
+ ['abertura','Data de abertura','date'],
+ ['nemp','Número de empregados hoje','number'],
+ ['nr1fqb','Há exposição a agentes físicos, químicos ou biológicos no trabalho? (ex.: ruído, calor, poeira, produtos químicos)','simnao'],
+ ['nr1erg','Há fatores de risco ergonômicos? (ex.: esforço físico, posturas, repetição, ritmo intenso)','simnao'],
+ ['nr1decl','A empresa já declarou as informações digitais de segurança e saúde no trabalho (NR-1, item 1.6.1)?','simnao'],
+ ['tel','Telefone'],['whats','WhatsApp'],['email','E-mail','email'],['site','Site'],
+ ['cep','CEP'],['logradouro','Logradouro'],['numero','Número'],['complemento','Complemento'],['bairro','Bairro'],['cidade','Cidade'],['uf','UF'],
+ ['contato','Pessoa de contato com o escritório'],['cargo','Cargo da pessoa de contato'],
+ ['acic','A empresa é associada à ACIC?','simnao'],
+ ['cct','Convenção coletiva aplicável','text','Sindicatos e vigência, se souber.'],
+ ['socios','Sócios (um por linha: nome; participação %; administrador sim ou não)','textarea','Não informe CPF.'],
+ ['obs','Observações','textarea']];
+const LAB=Object.fromEntries(CAMPOS.map(([k,l])=>[k,l]));
+const TIPOS={'mdo-cadastro':'Formulário 1 · dados cadastrais','mdo-setor':'Formulário 2 · setores e funções','mdo-validacao':'Formulário 3 · validação'};
+
+function cnpjValido(c){c=String(c).replace(/\D/g,'');if(c.length!==14||/^(\d)\1+$/.test(c))return false;
+  const dv=n=>{let s=0,p=n-7;for(let i=0;i<n;i++){s+=+c[i]*p--;if(p<2)p=9;}const r=s%11;return r<2?0:11-r;};
+  return dv(12)===+c[12]&&dv(13)===+c[13];}
+const dig=v=>String(v||'').replace(/\D/g,'');
+const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v);
+const codigo=h=>h.slice(0,16).toUpperCase().match(/.{4}/g).join('-');
+const slug=s=>String(s||'empresa').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40).toLowerCase();
+const fdt=s=>s?new Date(s).toLocaleString('pt-BR'):'—';
+function baixa(nome,texto){const b=new Blob([texto],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
+const pacote=(conteudo,hash)=>JSON.stringify({conteudo,integridade:{algoritmo:'SHA-256',hash,observacao:'hash do JSON canônico de "conteudo" (chaves em ordem alfabética, sem espaços)'}},null,2);
+function checaCNPJ(inp,m){if(!inp||!m)return;const v=inp.value.trim();if(!v){m.textContent='';m.className='msg';return;}
+  const ok=cnpjValido(v);m.textContent=ok?'Dígitos verificadores conferem.':'Os dígitos verificadores não conferem. Confira o número.';m.className='msg '+(ok?'ok':'bad');}
+let ultimo=null;
+const F=$('#form').elements;
+function mostraErros(E,A){$('#erros').innerHTML=(E.length?`<div class="note" style="background:var(--bad-soft);color:var(--bad)"><b>Corrija antes de gerar:</b><ul>${E.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'')+(A.length?`<div class="note"><b>Atenção:</b><ul>${A.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'');}
+function setorHTML(s){return`<h3>${esc(s.nome)}</h3><p>Empregados: ${s.efetivo??'—'} · Jornada mensal por empregado: ${s.jornada??'—'} h</p><p style="white-space:pre-line">${esc(s.descricao||'(sem descrição)')}</p><p>Funções: ${(s.funcoes||[]).length?s.funcoes.map(f=>esc(f.nome)+(f.cbo?' (CBO '+esc(f.cbo)+')':'')).join('; '):'nenhuma informada'}</p>`;}
+function fichaHTML(e){return`<table class="v">${Object.entries(e||{}).map(([k,v])=>`<tr><th>${esc(LAB[k]||k)}</th><td style="white-space:pre-line">${esc(v)}</td></tr>`).join('')}</table>`;}
+
+
+/* rascunho no navegador */
+const LS='mdo-form-'+MODO+'-rascunho';
+let tSalva;function salvaJa(){clearTimeout(tSalva);try{localStorage.setItem(LS,JSON.stringify(coleta()));}catch(e){}}
+function salva(){clearTimeout(tSalva);tSalva=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(coleta()));$('#m-rasc').textContent='Rascunho guardado neste navegador às '+new Date().toLocaleTimeString('pt-BR')+'.';$('#m-rasc').className='msg';}catch(e){}},400);}
+window.addEventListener('pagehide',salvaJa);
+document.addEventListener('input',e=>{if(e.target.closest('#form'))salva();});
+document.addEventListener('change',e=>{if(e.target.closest('#form'))salva();});
+$('#b-rasc').addEventListener('click',()=>{const d=coleta();baixa(`mdo-rascunho-${MODO}-${slug(nomeEmp(d))}.json`,JSON.stringify({formato:'mdo-rascunho-'+MODO,salvoEm:new Date().toISOString(),dados:d},null,2));});
+$('#b-abrir').addEventListener('click',()=>$('#in-abrir').click());
+$('#in-abrir').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
+  try{const j=JSON.parse(await f.text());let d;
+    if(j.formato==='mdo-rascunho-'+MODO)d=j.dados;
+    else if(j.conteudo&&j.conteudo.formato==='mdo-'+MODO)d=deConteudo(j.conteudo);
+    else throw new Error('formato');
+    d.rok=false;repoe(d);ultimo=null;$('#saida').innerHTML='';salva();
+    $('#m-rasc').textContent='Arquivo carregado. A confirmação foi desmarcada: confirme de novo antes de gerar um novo arquivo.';$('#m-rasc').className='msg warn';
+  }catch(err){$('#m-rasc').textContent='Este arquivo não é um rascunho nem um arquivo de respostas deste formulário.';$('#m-rasc').className='msg bad';}});
+async function gera(conteudo,nomeArq){const hash=await sha256(canon(conteudo));ultimo={conteudo,hash};baixa(nomeArq,pacote(conteudo,hash));
+  $('#saida').innerHTML=`<div class="note info"><p style="margin:0 0 6px"><b>Arquivo gerado:</b> ${esc(nomeArq)} (verifique a pasta de downloads).</p>
+    <p style="margin:0 0 4px">Código de conferência:</p><p class="code" style="margin:0 0 8px">${codigo(hash)}</p>
+    <p class="mono" style="margin:0 0 8px">SHA-256: ${hash}</p>
+    <p style="margin:0">Gerado em ${esc(fdt(conteudo.geradoEm))}. Se precisar corrigir algo, altere o formulário e gere um novo arquivo: ele terá outro código. Se outra pessoa for usar este aparelho, toque em "Limpar o formulário" depois de enviar.</p></div>
+    <div class="row"><button class="btn" type="button" id="b-enviar">Enviar o arquivo (WhatsApp, e-mail…)</button><button class="btn sec" type="button" id="b-baixar2">Baixar de novo</button><button class="btn sec" type="button" id="b-pdf">Comprovante em PDF</button></div><p class="msg" id="m-env"></p>`;
+  const blob=()=>new Blob([pacote(conteudo,hash)],{type:'application/json'}),txtMsg=`Código de conferência: ${codigo(hash)}`;
+  $('#b-enviar').onclick=async()=>{const r=await compartilha(nomeArq,blob(),txtMsg);$('#m-env').textContent=r==='compartilhado'?'Enviado pelo aplicativo escolhido. Confira se o código de conferência foi junto na mensagem; se não, escreva-o.':r==='baixado'?'Este aparelho não permite enviar direto: o arquivo foi baixado. Anexe-o na mensagem e escreva o código de conferência.':'';};
+  $('#b-baixar2').onclick=()=>baixa(nomeArq,pacote(conteudo,hash));
+  $('#b-pdf').onclick=()=>{const nm=nomeArq.replace(/\.json$/,'-comprovante.pdf');baixaBlob(nm,new Blob([geraPDF(comprovanteBlocos(),nm.replace(/\.pdf$/,''))],{type:'application/pdf'}));};}
+window.addEventListener('beforeprint',()=>montaComprovante());
+$('#b-limpar').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Clique de novo para apagar tudo';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Limpar o formulário';}},4000);return;}
+  delete b.dataset.arm;b.textContent='Limpar o formulário';clearTimeout(tSalva);try{localStorage.removeItem(LS);}catch(err){}repoe({});ultimo=null;$('#saida').innerHTML='';$('#erros').innerHTML='';$('#m-rasc').textContent='Formulário limpo. O rascunho deste aparelho foi apagado.';$('#m-rasc').className='msg';window.scrollTo(0,0);});
+
+
+
+
+
+F.emp_cnpj.addEventListener('input',()=>checaCNPJ(F.emp_cnpj,$('#m-cnpj')));
+const nomeEmp=d=>d.emp_nome;
+function novoSetor(d={}){const el=document.createElement('div');el.className='setor';
+  el.innerHTML=`<div class="setor-h"><h3 style="margin:0">Setor</h3><button type="button" class="mini" data-x="setor">Remover setor</button></div>
+  <div class="row">
+    <label class="f"><span>Nome do setor ou equipe</span><input data-k="nome"></label>
+    <label class="f"><span>Empregados no setor</span><input data-k="efetivo" type="number" min="0" step="1"></label>
+    <label class="f"><span>Jornada mensal por empregado (horas)</span><input data-k="jornada" type="number" min="0" step="any" placeholder="ex.: 220"></label>
+    <label class="f wide"><span>Descrição das atividades do setor</span><textarea data-k="descricao" style="min-height:130px" placeholder="O que o setor faz, tarefas principais, processos, equipamentos e ambiente de trabalho"></textarea></label>
+  </div>
+  <h3>Funções do setor</h3>
+  <p class="hint" style="margin:0 0 4px">Nome da função como a empresa usa. O CBO é opcional: o código de 6 dígitos que consta no registro do empregado (ex.: 7825-10).</p>
+  <div class="fns"></div>
+  <button type="button" class="mini" data-x="fn">Acrescentar função</button>`;
+  $('#setores').appendChild(el);
+  for(const k of ['nome','efetivo','jornada','descricao'])el.querySelector(`[data-k="${k}"]`).value=d[k]??(k==='jornada'&&!d.nome?'220':'');
+  (d.funcoes&&d.funcoes.length?d.funcoes:[{}]).forEach(f=>novaFn(el,f));return el;}
+function novaFn(setorEl,d={}){const r=document.createElement('div');r.className='fn';
+  r.innerHTML=`<label class="f" style="flex:2"><span>Função</span><input data-f="nome"></label><label class="f"><span>CBO (opcional)</span><input data-f="cbo" placeholder="0000-00"></label><button type="button" class="mini" data-x="rmfn" style="margin-bottom:6px">Remover</button>`;
+  r.querySelector('[data-f="nome"]').value=d.nome||'';r.querySelector('[data-f="cbo"]').value=d.cbo||'';setorEl.querySelector('.fns').appendChild(r);}
+$('#setores').addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(!b)return;const s=b.closest('.setor');
+  if(b.dataset.x==='setor'){if(b.dataset.arm)s.remove();else{b.dataset.arm='1';b.textContent='Clique de novo para remover';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Remover setor';}},3000);return;}}
+  else if(b.dataset.x==='fn')novaFn(s);else if(b.dataset.x==='rmfn')b.closest('.fn').remove();salva();});
+$('#b-setor').addEventListener('click',()=>{novoSetor();salva();});
+function coleta(){return{emp_nome:F.emp_nome.value.trim(),emp_cnpj:F.emp_cnpj.value.trim(),
+  setores:[...document.querySelectorAll('#setores .setor')].map(s=>{const g=k=>String(s.querySelector(`[data-k="${k}"]`).value||'').trim();
+    return{nome:g('nome'),efetivo:g('efetivo'),jornada:g('jornada'),descricao:g('descricao'),funcoes:[...s.querySelectorAll('.fn')].map(f=>({nome:f.querySelector('[data-f="nome"]').value.trim(),cbo:f.querySelector('[data-f="cbo"]').value.trim()})).filter(f=>f.nome||f.cbo)};}).filter(s=>s.nome||s.descricao||s.funcoes.length),
+  rnome:F.rnome.value.trim(),rcargo:F.rcargo.value.trim(),rok:F.rok.checked};}
+function repoe(d){F.emp_nome.value=d.emp_nome||'';F.emp_cnpj.value=d.emp_cnpj||'';F.rnome.value=d.rnome||'';F.rcargo.value=d.rcargo||'';F.rok.checked=!!d.rok;
+  $('#setores').innerHTML='';(d.setores&&d.setores.length?d.setores:[{}]).forEach(s=>novoSetor(s));checaCNPJ(F.emp_cnpj,$('#m-cnpj'));}
+const deConteudo=c=>({emp_nome:(c.empresaRef||{}).nome,emp_cnpj:(c.empresaRef||{}).cnpj,setores:(c.setores||[]).map(s=>({...s,efetivo:s.efetivo??'',jornada:s.jornada??''})),rnome:(c.responsavel||{}).nome,rcargo:(c.responsavel||{}).cargo});
+function valida(d){const E=[],A=[];
+  if(!d.emp_nome)E.push('Informe o nome da empresa.');
+  if(d.emp_cnpj&&!cnpjValido(d.emp_cnpj))E.push('Os dígitos verificadores do CNPJ não conferem. Corrija ou deixe em branco.');
+  if(!d.setores.length)E.push('Informe ao menos um setor.');
+  d.setores.forEach((s,i)=>{const n=`Setor ${i+1}${s.nome?' ('+s.nome+')':''}`;
+    if(!s.nome)E.push(n+': informe o nome.');
+    if(!s.descricao)A.push(n+': sem descrição das atividades. Ela é a referência do trabalho ordinário do setor.');
+    else if(s.descricao.length<80)A.push(n+': a descrição tem menos de 80 caracteres. Uma descrição curta pouco serve como referência.');
+    if(s.efetivo!==''&&!(+s.efetivo>=0))E.push(n+': número de empregados inválido.');
+    if(s.jornada!==''&&!(+s.jornada>0))E.push(n+': jornada inválida.');
+    s.funcoes.forEach(f=>{if(!f.nome)E.push(n+': há uma função com CBO e sem nome.');if(f.cbo&&dig(f.cbo).length!==6)E.push(`${n}: o CBO da função "${f.nome}" deve ter 6 dígitos.`);});});
+  const nomes=d.setores.map(s=>s.nome.toLowerCase());if(nomes.some((x,i)=>x&&nomes.indexOf(x)!==i))E.push('Há dois setores com o mesmo nome.');
+  if(!d.rnome||!d.rcargo||!d.rok)E.push('Quem preencheu deve informar nome e cargo e marcar a confirmação.');
+  return{E,A};}
+$('#b-gerar').addEventListener('click',async()=>{salvaJa();const d=coleta(),{E,A}=valida(d);mostraErros(E,A);if(E.length){$('#saida').innerHTML='';return;}
+  const agora=new Date();
+  const c={formato:'mdo-setor',versaoFormato:1,versaoFormulario:FORM_VERSAO,geradoEm:agora.toISOString(),fusoHorario:(Intl.DateTimeFormat().resolvedOptions().timeZone||''),
+    empresaRef:{nome:d.emp_nome,cnpj:d.emp_cnpj},
+    setores:d.setores.map(s=>({nome:s.nome,efetivo:s.efetivo===''?null:+s.efetivo,jornada:s.jornada===''?null:+s.jornada,descricao:s.descricao,funcoes:s.funcoes})),
+    responsavel:{nome:d.rnome,cargo:d.rcargo},confirmado:true};
+  await gera(c,`mdo-2-setores-${slug(d.emp_nome)}-${slug(d.rnome)}-${agora.toISOString().slice(0,10)}.json`);});
+function montaComprovante(){if(!ultimo)return;const c=ultimo.conteudo;
+  $('#comprovante').innerHTML=`<h1 style="font-size:24px">Comprovante do formulário 2 · setores e funções</h1><p>Empresa: ${esc(c.empresaRef.nome)}${c.empresaRef.cnpj?' · CNPJ '+esc(c.empresaRef.cnpj):''}<br>Medidor de Desempenho Ordinário · formulário versão ${esc(c.versaoFormulario)} · gerado em ${esc(fdt(c.geradoEm))}</p>
+  <p><b>Código de conferência:</b> <span style="font-family:monospace">${codigo(ultimo.hash)}</span><br><span style="font-family:monospace;font-size:11px">SHA-256: ${ultimo.hash}</span></p>${c.setores.map(setorHTML).join('')}<p>Preenchido por ${esc(c.responsavel.nome)}, ${esc(c.responsavel.cargo)} (confirmado).</p>`;}
+(function(){let d=null;try{d=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}if(d){repoe(d);$('#m-rasc').textContent='Rascunho anterior recuperado deste navegador.';}else novoSetor();})();
+function blocosSetor(s){return[{t:'h3',v:s.nome},{t:'p',v:`Empregados: ${s.efetivo??'—'} · Jornada mensal por empregado: ${s.jornada??'—'} h`},{t:'p',v:s.descricao||'(sem descrição)'},{t:'p',v:'Funções: '+((s.funcoes||[]).length?s.funcoes.map(f=>f.nome+(f.cbo?' (CBO '+f.cbo+')':'')).join('; '):'nenhuma informada')}];}
+function comprovanteBlocos(){const c=ultimo.conteudo;return[{t:'h1',v:'Comprovante do formulário 2 · setores e funções'},{t:'p',v:`Empresa: ${c.empresaRef.nome}${c.empresaRef.cnpj?' · CNPJ '+c.empresaRef.cnpj:''}`},{t:'p',v:`Medidor de Desempenho Ordinário · formulário versão ${c.versaoFormulario} · gerado em ${fdt(c.geradoEm)}`},
+  {t:'p',b:1,v:'Código de conferência: '+codigo(ultimo.hash)},{t:'mono',v:'SHA-256: '+ultimo.hash},{t:'h2',v:'Setores, atividades e funções'},...c.setores.flatMap(blocosSetor),
+  {t:'p',v:`Preenchido por ${c.responsavel.nome}, ${c.responsavel.cargo}, que confirmou que as descrições e as funções correspondem ao trabalho que esses setores realmente executam.`}];}
+
+
+
+if(location.protocol==='https:'&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+}
+</script>
+</body>
+</html>

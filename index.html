@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formulários do Medidor de Desempenho Ordinário</title>
+<meta name="description" content="Formulários da empresa para o Medidor de Desempenho Ordinário do escritório André Fossá.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#0D0D0D;--ink:#fff;--muted:#BDBDBD;--line:#2E2E2E;--gold:#D3AA5C;--gold-line:#5E4A22;--accent-soft:#2A2213;
+  --warn:#E8B45A;--warn-soft:#2B2210;--warn-ink:#F3D9A8;--bad:#F08A82;--bad-soft:#331817;--ok:#86CC88;--ok-soft:#14281A;--field:#000;--on-accent:#000;--radius:3px;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:26px 18px 60px}
+.brandbar{border-bottom:1px solid var(--gold)}
+.brandbar .in{max-width:900px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}.brand .g{fill:var(--gold)}
+.brand .nm{display:flex;flex-direction:column;line-height:1.15}.brand .nm b{font:500 20px Newsreader,Georgia,serif}.brand .nm span{font-size:11px;color:var(--muted)}
+.side{font-size:12px;color:var(--muted)}
+.kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:600}
+h1{font:500 30px/1.15 Newsreader,Georgia,serif;margin:6px 0 8px}
+h2{font:500 21px/1.25 Newsreader,Georgia,serif;margin:0 0 6px}
+h3{font-size:15px;margin:14px 0 6px}
+.lead{color:var(--muted);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--gold-line);border-top:2px solid var(--gold);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.hint{color:var(--muted);font-size:13px;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+#campos{align-items:flex-start}
+.f{display:flex;flex-direction:column;gap:4px;min-width:170px;flex:1}
+.f.wide{flex-basis:100%}
+.f>span{font-size:12px;font-weight:600;color:var(--muted)}
+.f small{font-size:11.5px;color:var(--muted)}
+input,select,textarea{font:16px "IBM Plex Sans",system-ui,sans-serif;padding:8px 9px;border:1px solid var(--line);border-radius:var(--radius);background:var(--field);color:var(--ink);width:100%}
+textarea{min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--gold)}
+input.err,textarea.err{border-color:var(--bad)}
+.btn{min-height:44px;font:600 14px "IBM Plex Sans",system-ui,sans-serif;padding:9px 14px;border-radius:var(--radius);border:1px solid var(--gold);background:var(--gold);color:var(--on-accent);cursor:pointer}
+.btn.sec{background:var(--card);color:var(--gold)}
+.btn:disabled{opacity:.5;cursor:default}
+.mini{font:500 12px "IBM Plex Sans",system-ui,sans-serif;padding:3px 8px;border-radius:var(--radius);border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+.note{background:var(--warn-soft);color:var(--warn-ink);border-radius:var(--radius);padding:9px 12px;font-size:13px;margin:10px 0}
+.note.info{background:var(--accent-soft);color:#F1E3C4;border-left:3px solid var(--gold)}
+.msg{font-size:13px;margin-top:4px}.msg.ok{color:var(--ok)}.msg.warn{color:var(--warn)}.msg.bad{color:var(--bad)}
+.setor{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:var(--radius);padding:14px;margin:12px 0}
+.setor-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fn{display:flex;gap:8px;align-items:flex-end;margin:6px 0}
+.fn .f{min-width:120px}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:10px 0}.check input{width:auto;margin-top:4px;accent-color:var(--gold)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;font-size:12.5px}
+.steps span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted)}
+.steps span.done{border-color:var(--ok);color:var(--ok)}
+.code{font:16px "IBM Plex Mono",monospace;letter-spacing:.04em;color:var(--gold);word-break:break-all}
+.mono{font:12px "IBM Plex Mono",monospace;word-break:break-all;color:var(--muted)}
+.legal{font-size:12.5px;color:var(--muted)}
+.legal p{margin:6px 0}
+.foot{max-width:900px;margin:0 auto;padding:16px 18px 30px;border-top:1px solid var(--gold-line);font-size:12px;color:var(--muted)}
+#comprovante{display:none}
+.mini{min-height:34px}
+@media (max-width:600px){.wrap{padding:18px 12px 48px}h1{font-size:25px}.card{padding:14px}.f{min-width:0;flex-basis:100%}.row .btn{flex:1 1 100%}.fn{flex-wrap:wrap}.fn .f{flex-basis:calc(50% - 8px)!important}.brandbar .side{display:none}.code{font-size:15px}}
+.arq{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:var(--radius);padding:10px 12px;margin:8px 0;font-size:13.5px}
+.arq.bad{border-left-color:var(--bad)}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.p-ok{background:var(--ok-soft);color:var(--ok)}.p-bad{background:var(--bad-soft);color:var(--bad)}.p-warn{background:var(--warn-soft);color:var(--warn)}
+table.v{width:100%;border-collapse:collapse;font-size:13.5px}table.v th,table.v td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}table.v th{width:36%;color:var(--muted);font-weight:600}
+a{color:var(--gold)}
+@media print{
+  :root{--bg:#fff;--card:#fff;--ink:#000;--muted:#444;--line:#bbb;--gold:#9A7225;--gold-line:#9A7225;color-scheme:light}
+  .noprint,.wrap>.card,.steps,.lead,.wrap>.kicker,.wrap>h1{display:none!important}
+  #comprovante{display:block!important}
+  html,body{background:#fff;color:#000}
+  .brandbar{border-bottom:2px solid #9A7225}
+  #comprovante table{width:100%;border-collapse:collapse;font-size:12px}
+  #comprovante th,#comprovante td{border-bottom:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}
+  #comprovante h2{margin-top:18px}
+}
+</style>
+
+<style>
+.esc{display:grid;gap:12px;margin:18px 0}
+.esc a{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--gold-line);border-left:3px solid var(--gold);border-radius:var(--radius);padding:16px 18px;min-height:44px}
+.esc a b{display:block;font:500 20px Newsreader,Georgia,serif;margin-bottom:2px}
+.esc a span{color:var(--muted);font-size:14px}
+.esc a:focus-visible,.esc a:hover{background:var(--accent-soft)}
+.inst{font-size:14px;color:var(--muted)} .inst b{color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="brandbar"><div class="in"><div class="brand" role="img" aria-label="André Fossá, Assessoria e Consultoria Jurídica Trabalhista"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="27" width="8" height="17" fill="currentColor"/><rect x="20" y="21" width="8" height="23" fill="currentColor"/><rect x="35" y="16" width="8" height="28" fill="currentColor"/><rect class="g" x="35" y="4" width="8" height="12"/><line x1="1" y1="16" x2="47" y2="16" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2.4"/></svg><div class="nm"><b>André Fossá</b><span>Assessoria e Consultoria Jurídica Trabalhista</span></div></div><div class="side">OAB/SC 33.378</div></div></header>
+<div class="wrap">
+  <div class="kicker">Medidor de Desempenho Ordinário</div>
+  <h1>Formulários da empresa</h1>
+  <p class="lead">Abra o formulário que cabe a você. Ele funciona neste aparelho: nada do que você digita sai daqui até você mesmo enviar o arquivo gerado no final.</p>
+  <nav class="esc" aria-label="Formulários">
+    <a href="cadastro.html"><b>1. Dados cadastrais</b><span>Para o financeiro, o RH ou o departamento pessoal.</span></a>
+    <a href="setores.html"><b>2. Setores, atividades e funções</b><span>Para o supervisor, o encarregado, o mestre de obras ou o gerente de produção. Um por responsável.</span></a>
+    <a href="validacao.html"><b>3. Validação pelo sócio</b><span>Para o sócio, diretor ou administrador: junta os arquivos 1 e 2, confirma e gera o PDF para assinar. Mais confortável no computador.</span></a>
+  </nav>
+  <div class="card">
+    <h2>Instalar no celular</h2>
+    <p class="inst"><b>Android (Chrome):</b> toque no menu de três pontos e em "Instalar app" ou "Adicionar à tela inicial".<br><b>iPhone (Safari):</b> toque em Compartilhar e em "Adicionar à Tela de Início".<br>Depois de instalado, o ícone abre os formulários mesmo sem internet.</p>
+  </div>
+  <div class="card">
+    <h2>Seus dados</h2>
+    <p class="inst">Os formulários servem para cadastrar a empresa e a estrutura de setores e funções no Medidor de Desempenho Ordinário, usado pelo escritório André Fossá na consultoria prestada à empresa (Lei 13.709/2018, arts. 6º e 9º). Esta página não recebe nem guarda respostas. Dúvidas e pedidos sobre dados pessoais: andre@andrefossa.adv.br, (49) 99192-1618.</p>
+  </div>
+</div>
+<footer class="foot">André Fossá · Assessoria e Consultoria Jurídica Trabalhista · OAB/SC 33.378 · andre@andrefossa.adv.br · (49) 99192-1618 · Formulários versão 2.1. Documento de gestão, não parecer jurídico.</footer>
+<script>if(location.protocol==='https:'&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}</script>
+</body>
+</html>
