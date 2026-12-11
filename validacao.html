@@ -290,7 +290,7 @@ const dig=v=>String(v||'').replace(/\D/g,'');
 const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v);
 const codigo=h=>h.slice(0,16).toUpperCase().match(/.{4}/g).join('-');
 const TITULO_FORM={cadastro:'Formulário 1 – Dados cadastrais',setor:'Formulário 2 – Setores, atividades e funções',validacao:'Formulário 3 – Validação pelo sócio'}[MODO];
-const msgWhats=(emp,nome,cargo)=>`Empresa: ${emp||'(não informada)'}\nResponsável pelo Cadastro: ${nome||''}${cargo?', '+cargo:''}\nFormulário: ${TITULO_FORM}`;
+const msgWhats=(emp,nome,cargo,hash)=>`Empresa: ${emp||'(não informada)'}\nResponsável pelo Cadastro: ${nome||''}${cargo?', '+cargo:''}\nFormulário: ${TITULO_FORM}\nCódigo de conferência: ${codigo(hash)}`;
 const caixaMsg=msg=>`<div class="note" style="margin-top:10px"><p style="margin:0 0 4px"><b>Mensagem que vai junto no WhatsApp:</b></p><pre style="white-space:pre-wrap;margin:0;font:inherit">${esc(msg)}</pre></div>`;
 async function lerArquivo(f){const buf=await f.arrayBuffer();const ini=new TextDecoder().decode(new Uint8Array(buf).slice(0,1024));
   if(ini.includes('%PDF')){const r=await pdfDadosMDO(buf);if(!r||!r.dados.length)throw new Error('Este PDF não traz os dados do formulário. Abra o relatório em PDF gerado pelo formulário (ou o arquivo .json).');return r.dados[0];}
@@ -356,7 +356,7 @@ $('#b-gerar').addEventListener('click',async()=>{const {E,A}=valida();mostraErro
     validacao:{nome:F.vnome.value.trim(),cargo:F.vcargo.value.trim(),ressalvas:F.vress.value.trim(),declaracao:'Conferi o conteúdo dos arquivos relacionados e confirmo, em nome da empresa, que as informações correspondem à realidade, com as ressalvas indicadas.'},confirmado:true};
   const hash=await sha256(canon(c));ultimo={conteudo:c,hash};const nome=`mdo-3-validacao-${slug(ref.nome)}-${agora.toISOString().slice(0,10)}.json`;
   const nmPdf=nome.replace(/\.json$/,'-para-assinar.pdf'),pdfBlob=()=>new Blob([geraPDF(comprovanteBlocos(),nmPdf.replace(/\.pdf$/,''),{nome,texto:pacote(c,hash),desc:'Pacote de validacao para o Medidor de Desempenho Ordinario'})],{type:'application/pdf'});
-  const msg=msgWhats(ref.nome,c.validacao.nome,c.validacao.cargo);let assinado=null;
+  const msg=msgWhats(ref.nome,c.validacao.nome,c.validacao.cargo,hash);let assinado=null;
   $('#saida').innerHTML=`<div class="note info"><p style="margin:0 0 6px"><b>Pacote pronto.</b> O PDF para assinar (${esc(nmPdf)}) leva o pacote guardado dentro dele.</p>
     <p style="margin:0 0 4px">Código de conferência:</p><p class="code" style="margin:0 0 8px">${codigo(hash)}</p><p class="mono" style="margin:0 0 8px">SHA-256: ${hash}</p>
     <p style="margin:0"><b>Próximos passos:</b> 1) baixe o PDF; 2) assine-o no <a href="https://www.gov.br/pt-br/servicos/assinatura-eletronica">assinador gov.br</a> ou com certificado digital ICP-Brasil; 3) escolha abaixo o PDF já assinado e envie-o pelo WhatsApp ao escritório.</p></div>
