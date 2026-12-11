@@ -115,8 +115,8 @@ a{color:var(--gold)}
 
   <div class="card noprint">
     <h2>1. Abrir os arquivos dos formulários 1 e 2</h2>
-    <p class="hint">Selecione o arquivo do formulário 1 e todos os arquivos do formulário 2 (pode selecionar vários de uma vez, ou acrescentar depois). Cada arquivo é conferido: se alguém o alterou depois de gerado, ele é recusado.</p>
-    <div class="row"><button class="btn sec" type="button" id="b-arqs">Abrir arquivos</button><input type="file" id="in-arqs" accept=".json,.txt,application/json,text/plain" multiple hidden><button class="btn sec" type="button" id="b-limpa">Limpar a lista</button></div>
+    <p class="hint">Selecione o relatório em PDF (ou o arquivo .json) do formulário 1 e todos os do formulário 2 (pode selecionar vários de uma vez, ou acrescentar depois). Cada arquivo é conferido: se alguém o alterou depois de gerado, ele é recusado.</p>
+    <div class="row"><button class="btn sec" type="button" id="b-arqs">Abrir arquivos</button><input type="file" id="in-arqs" accept=".pdf,.json,.txt,application/pdf,application/json,text/plain" multiple hidden><button class="btn sec" type="button" id="b-limpa">Limpar a lista</button></div>
     <div id="arqs" style="margin-top:10px"></div>
   </div>
   <div class="card noprint">
@@ -139,7 +139,7 @@ a{color:var(--gold)}
     <h2>4. Gerar o pacote final e o PDF para assinar</h2>
 
 
-    <p class="hint">O pacote junta os arquivos conferidos e a sua confirmação. Depois de gerar: (1) baixe o PDF; (2) assine o PDF no <a href="https://www.gov.br/pt-br/servicos/assinatura-eletronica">assinador gov.br</a> ou com certificado digital ICP-Brasil; (3) envie ao escritório o arquivo do pacote e o PDF assinado, com o código de conferência escrito no texto da mensagem.</p>
+    <p class="hint">O pacote junta os arquivos conferidos e a sua confirmação. Depois de gerar: (1) baixe o PDF; (2) assine o PDF no <a href="https://www.gov.br/pt-br/servicos/assinatura-eletronica">assinador gov.br</a> ou com certificado digital ICP-Brasil; (3) escolha o PDF assinado e envie-o pelo WhatsApp ao escritório.</p>
 
     <div class="row">
       <button class="btn" type="button" id="b-gerar">Conferir e gerar</button>
@@ -151,11 +151,11 @@ a{color:var(--gold)}
 
   <div id="comprovante"></div>
 </div>
-<footer class="foot">André Fossá · Assessoria e Consultoria Jurídica Trabalhista · OAB/SC 33.378 · andre@andrefossa.adv.br · (49) 99192-1618 · Medidor de Desempenho Ordinário, formulário 3, versão 2.1. Documento de gestão, não parecer jurídico.</footer>
+<footer class="foot">André Fossá · Assessoria e Consultoria Jurídica Trabalhista · OAB/SC 33.378 · andre@andrefossa.adv.br · (49) 99192-1618 · Medidor de Desempenho Ordinário, formulário 3, versão 2.2. Documento de gestão, não parecer jurídico.</footer>
 
 <script>
 {
-const MODO='validacao',FORM_VERSAO='2.1';
+const MODO='validacao',FORM_VERSAO='2.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- SHA-256 ---------- */
@@ -192,7 +192,7 @@ function quebra(txt,tam,max,negrito,mono){const out=[];String(txt).split('\n').f
   if(largura(t,tam,negrito,mono)<=max){linha=t;return;}if(linha)out.push(linha);
   if(largura(p,tam,negrito,mono)>max){let r='';for(const ch of p){if(largura(r+ch,tam,negrito,mono)>max){out.push(r);r='';}r+=ch;}linha=r;}else linha=p;});out.push(linha);});return out;}
 const pdfEsc=s=>s.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
-function geraPDF(blocos,titulo){const pags=[];let ops,y;
+function geraPDF(blocos,titulo,anexo){const pags=[];let ops,y;
   const nova=()=>{ops=[];pags.push(ops);y=PDFH-PM;
     ops.push('0.604 0.447 0.145 RG 1 w',`${PM} ${PDFH-PM-24} m ${PDFW-PM} ${PDFH-PM-24} l S`);
     txt(winAnsi('André Fossá'),PM,PDFH-PM-10,13,'F2','0 0 0');txt(winAnsi('Assessoria e Consultoria Jurídica Trabalhista'),PM+88,PDFH-PM-10,8.5,'F1','0.3 0.3 0.3');
@@ -220,16 +220,42 @@ function geraPDF(blocos,titulo){const pags=[];let ops,y;
     kids.push(add(`<< /Type /Page /Parent ${paginasId} 0 R /MediaBox [0 0 ${PDFW} ${PDFH}] /Resources << /Font << /F1 ${fontes[0]} 0 R /F2 ${fontes[1]} 0 R /F3 ${fontes[2]} 0 R >> >> /Contents ${cid} 0 R >>`));});
   const info=add(`<< /Title (${pdfEsc(winAnsi(titulo))}) /Producer (Medidor de Desempenho Ordinario) /CreationDate (D:${new Date().toISOString().replace(/[-:T]/g,'').slice(0,14)}Z) >>`);
   const pid=add(`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${n} >>`);if(pid!==paginasId)throw new Error('PDF: numeração inconsistente');
-  const cat=add(`<< /Type /Catalog /Pages ${pid} 0 R >>`);
+  let nomes='';if(anexo){const by=new TextEncoder().encode(anexo.texto);let bs='';for(let i=0;i<by.length;i++)bs+=String.fromCharCode(by[i]);
+    const nm=pdfEsc(String(anexo.nome).replace(/[^\x20-\x7e]/g,'_'));
+    const ef=add(`<< /Type /EmbeddedFile /Subtype /application#2Fjson /Length ${by.length} /Params << /Size ${by.length} >> >>\nstream\n${bs}\nendstream`);
+    const fs=add(`<< /Type /Filespec /F (${nm}) /UF (${nm}) /EF << /F ${ef} 0 R >> /Desc (${pdfEsc(winAnsi(anexo.desc||'Dados do formulario'))}) /AFRelationship /Data >>`);
+    nomes=` /Names << /EmbeddedFiles << /Names [(${nm}) ${fs} 0 R] >> >>`;}
+  const cat=add(`<< /Type /Catalog /Pages ${pid} 0 R${nomes} >>`);
   let s='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const off=[];objs.forEach((o,i)=>{off.push(s.length);s+=`${i+1} 0 obj\n${o}\nendobj\n`;});
   const xref=s.length;s+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u;}
+/* dados do formulário guardados dentro do PDF (anexo incorporado) */
+async function pdfDadosMDO(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
+  if(s.indexOf('%PDF')<0||s.indexOf('%PDF')>1024)return null;const out=[];const re=/\/Type\s*\/EmbeddedFile\b/g;let m;
+  while((m=re.exec(s))){try{const ini=s.lastIndexOf('obj',m.index),st=s.indexOf('stream',m.index);if(ini<0||st<0)continue;const dict=s.slice(ini,st);
+    let p=st+6;if(s[p]==='\r')p++;if(s[p]==='\n')p++;let len=null;const lm=/\/Length\s+(\d+)(\s+(\d+)\s+R)?/.exec(dict);
+    if(lm&&!lm[2])len=+lm[1];else if(lm){const om=new RegExp('(?:^|[^0-9])'+lm[1]+'\\s+'+lm[3]+'\\s+obj\\s*(\\d+)').exec(s);if(om)len=+om[1];}
+    if(len==null||p+len>u.length){let e=s.indexOf('endstream',p);if(e<0)continue;while(e>p&&(s[e-1]==='\n'||s[e-1]==='\r'))e--;len=e-p;}
+    let by=u.slice(p,p+len);if(/\/Filter\s*\/FlateDecode/.test(dict))by=new Uint8Array(await new Response(new Blob([by]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());else if(/\/Filter/.test(dict))continue;
+    const j=JSON.parse(new TextDecoder().decode(by));if(j&&j.conteudo&&/^mdo-/.test(j.conteudo.formato||''))out.push(j);}catch(e){}}
+  return{dados:out,assinado:/\/ByteRange\s*\[/.test(s)};}
 /* baixar e compartilhar */
 function baixaBlob(nome,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);}
 function podeCompartilhar(nome,blob){try{if(!navigator.canShare)return null;for(const tipo of [blob.type,'text/plain']){const f=new File([blob],nome,{type:tipo});if(navigator.canShare({files:[f]}))return f;}}catch(e){}return null;}
 async function compartilha(nome,blob,texto){const f=podeCompartilhar(nome,blob);if(!f){baixaBlob(nome,blob);return 'baixado';}
   try{await navigator.share({files:[f],title:nome,text:texto});return 'compartilhado';}catch(e){if(e&&e.name==='AbortError')return 'cancelado';baixaBlob(nome,blob);return 'baixado';}}
-
+/* WhatsApp: no celular abre a folha de compartilhar (o usuário escolhe o WhatsApp); no computador baixa o arquivo e abre o WhatsApp com a mensagem */
+const ehIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const ehCelular=()=>!!(navigator.userAgentData&&navigator.userAgentData.mobile)||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||ehIOS();
+function copiaTexto(t){try{if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).then(()=>true,()=>false);}catch(e){}return Promise.resolve(false);}
+const linkWhats=msg=>'https://wa.me/?text='+encodeURIComponent(msg);
+async function enviaWhats(nome,blob,msg){const cop=copiaTexto(msg);
+  if(ehCelular()){const f=podeCompartilhar(nome,blob);if(f){const d={files:[f]};if(!ehIOS())d.text=msg;
+    try{await navigator.share(d);return{r:'compartilhado',ios:ehIOS(),copiado:await cop};}catch(e){if(e&&e.name==='AbortError')return{r:'cancelado'};}}}
+  baixaBlob(nome,blob);window.open(linkWhats(msg),'_blank','noopener');return{r:'whats-link',copiado:await cop};}
+function avisoWhats(o,nome){if(!o||o.r==='cancelado')return'';
+  if(o.r==='compartilhado')return o.ios?`Escolha o WhatsApp e a conversa. A mensagem foi copiada${o.copiado?'':' (se não colar, use o botão "Copiar a mensagem")'}: no WhatsApp, toque no campo de texto, escolha Colar e envie.`:'Escolha o WhatsApp e a conversa. Se a mensagem não aparecer junto do arquivo, toque e segure no campo de texto e escolha Colar: ela já foi copiada.';
+  return `O arquivo ${nome} foi baixado e o WhatsApp foi aberto com a mensagem pronta. Escolha a conversa, toque no clipe (ou no +), anexe o arquivo baixado e envie.`;}
 const REGIMES=['','Simples Nacional','MEI','Lucro Presumido','Lucro Real','Imune ou isenta','Outro'];
 const CAMPOS=[
  ['razao','Razão social','text','Como no cartão CNPJ.'],
@@ -263,6 +289,12 @@ function cnpjValido(c){c=String(c).replace(/\D/g,'');if(c.length!==14||/^(\d)\1+
 const dig=v=>String(v||'').replace(/\D/g,'');
 const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v);
 const codigo=h=>h.slice(0,16).toUpperCase().match(/.{4}/g).join('-');
+const TITULO_FORM={cadastro:'Formulário 1 – Dados cadastrais',setor:'Formulário 2 – Setores, atividades e funções',validacao:'Formulário 3 – Validação pelo sócio'}[MODO];
+const msgWhats=(emp,nome,cargo)=>`Empresa: ${emp||'(não informada)'}\nResponsável pelo Cadastro: ${nome||''}${cargo?', '+cargo:''}\nFormulário: ${TITULO_FORM}`;
+const caixaMsg=msg=>`<div class="note" style="margin-top:10px"><p style="margin:0 0 4px"><b>Mensagem que vai junto no WhatsApp:</b></p><pre style="white-space:pre-wrap;margin:0;font:inherit">${esc(msg)}</pre></div>`;
+async function lerArquivo(f){const buf=await f.arrayBuffer();const ini=new TextDecoder().decode(new Uint8Array(buf).slice(0,1024));
+  if(ini.includes('%PDF')){const r=await pdfDadosMDO(buf);if(!r||!r.dados.length)throw new Error('Este PDF não traz os dados do formulário. Abra o relatório em PDF gerado pelo formulário (ou o arquivo .json).');return r.dados[0];}
+  return JSON.parse(new TextDecoder().decode(buf));}
 const slug=s=>String(s||'empresa').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40).toLowerCase();
 const fdt=s=>s?new Date(s).toLocaleString('pt-BR'):'—';
 function baixa(nome,texto){const b=new Blob([texto],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
@@ -287,7 +319,7 @@ $('#b-arqs').addEventListener('click',()=>$('#in-arqs').click());
 $('#b-limpa').addEventListener('click',()=>{ARQS=[];ultimo=null;$('#saida').innerHTML='';renderArqs();});
 $('#in-arqs').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';
   for(const f of fs){let r={arquivo:f.name};
-    try{const j=JSON.parse(await f.text());const c=j&&j.conteudo;
+    try{const j=await lerArquivo(f);const c=j&&j.conteudo;
       if(j&&String(j.formato||'').startsWith('mdo-rascunho'))throw new Error('É um rascunho, não o arquivo final. Peça a quem preencheu que clique em "Conferir e gerar".');
       if(!c||!['mdo-cadastro','mdo-setor'].includes(c.formato)||c.versaoFormato!==1)throw new Error('Não é um arquivo do formulário 1 ou 2.');
       if(!c.confirmado)throw new Error('O arquivo não traz a confirmação de quem preencheu.');
@@ -322,17 +354,27 @@ $('#b-gerar').addEventListener('click',async()=>{const {E,A}=valida();mostraErro
   const c={formato:'mdo-validacao',versaoFormato:1,versaoFormulario:FORM_VERSAO,geradoEm:agora.toISOString(),fusoHorario:(Intl.DateTimeFormat().resolvedOptions().timeZone||''),
     empresaRef:ref,arquivos:V.map(a=>({arquivo:a.arquivo,tipo:a.tipo,hash:a.hash,conteudo:a.conteudo})),
     validacao:{nome:F.vnome.value.trim(),cargo:F.vcargo.value.trim(),ressalvas:F.vress.value.trim(),declaracao:'Conferi o conteúdo dos arquivos relacionados e confirmo, em nome da empresa, que as informações correspondem à realidade, com as ressalvas indicadas.'},confirmado:true};
-  const hash=await sha256(canon(c));ultimo={conteudo:c,hash};const nome=`mdo-3-validacao-${slug(ref.nome)}-${agora.toISOString().slice(0,10)}.json`;baixa(nome,pacote(c,hash));
-  $('#saida').innerHTML=`<div class="note info"><p style="margin:0 0 6px"><b>Pacote gerado:</b> ${esc(nome)} (verifique a pasta de downloads).</p>
-    <p style="margin:0 0 4px">Código de conferência, para escrever na mensagem ao escritório:</p><p class="code" style="margin:0 0 8px">${codigo(hash)}</p><p class="mono" style="margin:0 0 8px">SHA-256: ${hash}</p>
-    <p style="margin:0"><b>Próximos passos:</b> 1) baixe o PDF para assinar; 2) assine o PDF no <a href="https://www.gov.br/pt-br/servicos/assinatura-eletronica">assinador gov.br</a> ou com certificado digital ICP-Brasil; 3) envie ao escritório o arquivo ${esc(nome)} e o PDF assinado, com o código acima no texto da mensagem.</p></div>
-    <div class="row"><button class="btn" type="button" id="b-pdf">Baixar o PDF para assinar</button><button class="btn sec" type="button" id="b-env-pdf">Enviar o PDF</button><button class="btn sec" type="button" id="b-env-pac">Enviar o pacote</button><button class="btn sec" type="button" id="b-baixar2">Baixar o pacote de novo</button></div><p class="msg" id="m-env"></p>`;
-  const nmPdf=nome.replace(/\.json$/,'-para-assinar.pdf'),pdfBlob=()=>new Blob([geraPDF(comprovanteBlocos(),nmPdf.replace(/\.pdf$/,''))],{type:'application/pdf'}),txtMsg=`Código de conferência: ${codigo(hash)}`;
-  const aviso=r=>{$('#m-env').textContent=r==='compartilhado'?'Enviado pelo aplicativo escolhido. Confira se o código de conferência foi junto na mensagem; se não, escreva-o.':r==='baixado'?'Este aparelho não permite enviar direto: o arquivo foi baixado. Anexe-o na mensagem.':'';};
+  const hash=await sha256(canon(c));ultimo={conteudo:c,hash};const nome=`mdo-3-validacao-${slug(ref.nome)}-${agora.toISOString().slice(0,10)}.json`;
+  const nmPdf=nome.replace(/\.json$/,'-para-assinar.pdf'),pdfBlob=()=>new Blob([geraPDF(comprovanteBlocos(),nmPdf.replace(/\.pdf$/,''),{nome,texto:pacote(c,hash),desc:'Pacote de validacao para o Medidor de Desempenho Ordinario'})],{type:'application/pdf'});
+  const msg=msgWhats(ref.nome,c.validacao.nome,c.validacao.cargo);let assinado=null;
+  $('#saida').innerHTML=`<div class="note info"><p style="margin:0 0 6px"><b>Pacote pronto.</b> O PDF para assinar (${esc(nmPdf)}) leva o pacote guardado dentro dele.</p>
+    <p style="margin:0 0 4px">Código de conferência:</p><p class="code" style="margin:0 0 8px">${codigo(hash)}</p><p class="mono" style="margin:0 0 8px">SHA-256: ${hash}</p>
+    <p style="margin:0"><b>Próximos passos:</b> 1) baixe o PDF; 2) assine-o no <a href="https://www.gov.br/pt-br/servicos/assinatura-eletronica">assinador gov.br</a> ou com certificado digital ICP-Brasil; 3) escolha abaixo o PDF já assinado e envie-o pelo WhatsApp ao escritório.</p></div>
+    <div class="row"><button class="btn" type="button" id="b-pdf">1. Baixar o PDF para assinar</button><button class="btn sec" type="button" id="b-baixar2">Baixar só os dados (.json)</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn sec" type="button" id="b-assin">2. Escolher o PDF já assinado</button><input type="file" id="in-assin" accept=".pdf,application/pdf" hidden></div><p class="msg" id="m-assin"></p>
+    <div class="row" style="margin-top:6px"><button class="btn" type="button" id="b-enviar" disabled>3. Enviar pelo WhatsApp</button><button class="btn sec" type="button" id="b-copiar">Copiar a mensagem</button></div><p class="msg" id="m-env"></p>${caixaMsg(msg)}`;
   $('#b-pdf').onclick=()=>baixaBlob(nmPdf,pdfBlob());
-  $('#b-env-pdf').onclick=async()=>aviso(await compartilha(nmPdf,pdfBlob(),txtMsg));
-  $('#b-env-pac').onclick=async()=>aviso(await compartilha(nome,new Blob([pacote(c,hash)],{type:'application/json'}),txtMsg));
-  $('#b-baixar2').onclick=()=>baixa(nome,pacote(c,hash));});
+  $('#b-baixar2').onclick=()=>baixa(nome,pacote(c,hash));
+  $('#b-assin').onclick=()=>$('#in-assin').click();
+  $('#in-assin').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const buf=await f.arrayBuffer();const r=await pdfDadosMDO(buf);
+    if(!r){assinado=null;$('#b-enviar').disabled=true;$('#m-assin').textContent=`${f.name} não é um PDF.`;$('#m-assin').className='msg bad';return;}
+    const hs=await Promise.all(r.dados.map(x=>sha256(canon(x.conteudo))));const confere=hs.includes(hash);
+    assinado={nome:f.name,blob:new Blob([buf],{type:'application/pdf'})};$('#b-enviar').disabled=false;
+    const av=[r.assinado?'Há assinatura digital neste PDF.':'Não encontrei assinatura digital neste PDF: confira se escolheu o arquivo já assinado.',
+      confere?`O pacote guardado nele confere com este (código ${codigo(hash)}).`:r.dados.length?'O pacote guardado nele é de outra geração (o código não confere): confira se é o PDF certo.':'O programa de assinatura não manteve os dados dentro do PDF: envie também ao escritório o arquivo de dados (.json).'];
+    $('#m-assin').textContent=`${f.name}: ${av.join(' ')}`;$('#m-assin').className='msg '+(r.assinado&&confere?'ok':'warn');};
+  $('#b-enviar').onclick=async()=>{if(!assinado)return;const o=await enviaWhats(assinado.nome,assinado.blob,msg);$('#m-env').textContent=avisoWhats(o,assinado.nome);};
+  $('#b-copiar').onclick=async()=>{$('#m-env').textContent=await copiaTexto(msg)?'Mensagem copiada.':'Não foi possível copiar: selecione o texto abaixo e copie.';};});
 function montaComprovante(){if(!ultimo)return;const c=ultimo.conteudo,v=c.validacao;
   $('#comprovante').innerHTML=`<h1 style="font-size:24px">Validação das informações da empresa</h1>
   <p>Medidor de Desempenho Ordinário · formulário 3, versão ${esc(c.versaoFormulario)} · gerado em ${esc(fdt(c.geradoEm))}<br>Empresa: ${esc(c.empresaRef.nome)}${c.empresaRef.cnpj?' · CNPJ '+esc(c.empresaRef.cnpj):''}</p>

@@ -109,7 +109,7 @@ a{color:var(--gold)}
 
     <div class="row noprint" style="margin-top:10px">
       <button class="btn sec" type="button" id="b-abrir">Continuar um arquivo já salvo</button>
-      <input type="file" id="in-abrir" accept=".json,.txt,application/json,text/plain" hidden>
+      <input type="file" id="in-abrir" accept=".pdf,.json,.txt,application/pdf,application/json,text/plain" hidden>
       <span class="msg" id="m-rasc"></span>
     </div>
 
@@ -122,7 +122,7 @@ a{color:var(--gold)}
     <h2>Empresa</h2>
     <p class="hint">Serve para juntar este arquivo aos outros da mesma empresa.</p>
     <div class="row">
-      <label class="f"><span>Nome da empresa</span><input name="emp_nome"></label>
+      <label class="f"><span>Razão social da empresa (como no cartão CNPJ)</span><input name="emp_nome"></label>
       <label class="f"><span>CNPJ (se souber)</span><input name="emp_cnpj"><span class="msg" id="m-cnpj"></span></label>
     </div>
   </div>
@@ -143,9 +143,9 @@ a{color:var(--gold)}
   </form>
 
   <div class="card noprint">
-    <h2>Gerar o arquivo de respostas</h2>
+    <h2>Gerar o relatório e enviar</h2>
 
-    <p class="hint">O arquivo é gerado neste aparelho. Entregue-o a quem vai validar pela empresa (sócio, diretor ou administrador), que o abrirá no formulário 3. Se o escritório pedir, envie-o também ao escritório com o código de conferência escrito na mensagem.</p>
+    <p class="hint">O relatório em PDF é gerado neste aparelho, com os dados do formulário guardados dentro dele. Envie-o pelo WhatsApp a quem vai validar pela empresa (sócio, diretor ou administrador), que o abrirá no formulário 3, ou ao escritório, se ele pedir.</p>
 
 
     <div class="row">
@@ -158,11 +158,11 @@ a{color:var(--gold)}
 
   <div id="comprovante"></div>
 </div>
-<footer class="foot">André Fossá · Assessoria e Consultoria Jurídica Trabalhista · OAB/SC 33.378 · andre@andrefossa.adv.br · (49) 99192-1618 · Medidor de Desempenho Ordinário, formulário 2, versão 2.1. Documento de gestão, não parecer jurídico.</footer>
+<footer class="foot">André Fossá · Assessoria e Consultoria Jurídica Trabalhista · OAB/SC 33.378 · andre@andrefossa.adv.br · (49) 99192-1618 · Medidor de Desempenho Ordinário, formulário 2, versão 2.2. Documento de gestão, não parecer jurídico.</footer>
 
 <script>
 {
-const MODO='setor',FORM_VERSAO='2.1';
+const MODO='setor',FORM_VERSAO='2.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- SHA-256 ---------- */
@@ -199,7 +199,7 @@ function quebra(txt,tam,max,negrito,mono){const out=[];String(txt).split('\n').f
   if(largura(t,tam,negrito,mono)<=max){linha=t;return;}if(linha)out.push(linha);
   if(largura(p,tam,negrito,mono)>max){let r='';for(const ch of p){if(largura(r+ch,tam,negrito,mono)>max){out.push(r);r='';}r+=ch;}linha=r;}else linha=p;});out.push(linha);});return out;}
 const pdfEsc=s=>s.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
-function geraPDF(blocos,titulo){const pags=[];let ops,y;
+function geraPDF(blocos,titulo,anexo){const pags=[];let ops,y;
   const nova=()=>{ops=[];pags.push(ops);y=PDFH-PM;
     ops.push('0.604 0.447 0.145 RG 1 w',`${PM} ${PDFH-PM-24} m ${PDFW-PM} ${PDFH-PM-24} l S`);
     txt(winAnsi('André Fossá'),PM,PDFH-PM-10,13,'F2','0 0 0');txt(winAnsi('Assessoria e Consultoria Jurídica Trabalhista'),PM+88,PDFH-PM-10,8.5,'F1','0.3 0.3 0.3');
@@ -227,16 +227,42 @@ function geraPDF(blocos,titulo){const pags=[];let ops,y;
     kids.push(add(`<< /Type /Page /Parent ${paginasId} 0 R /MediaBox [0 0 ${PDFW} ${PDFH}] /Resources << /Font << /F1 ${fontes[0]} 0 R /F2 ${fontes[1]} 0 R /F3 ${fontes[2]} 0 R >> >> /Contents ${cid} 0 R >>`));});
   const info=add(`<< /Title (${pdfEsc(winAnsi(titulo))}) /Producer (Medidor de Desempenho Ordinario) /CreationDate (D:${new Date().toISOString().replace(/[-:T]/g,'').slice(0,14)}Z) >>`);
   const pid=add(`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${n} >>`);if(pid!==paginasId)throw new Error('PDF: numeração inconsistente');
-  const cat=add(`<< /Type /Catalog /Pages ${pid} 0 R >>`);
+  let nomes='';if(anexo){const by=new TextEncoder().encode(anexo.texto);let bs='';for(let i=0;i<by.length;i++)bs+=String.fromCharCode(by[i]);
+    const nm=pdfEsc(String(anexo.nome).replace(/[^\x20-\x7e]/g,'_'));
+    const ef=add(`<< /Type /EmbeddedFile /Subtype /application#2Fjson /Length ${by.length} /Params << /Size ${by.length} >> >>\nstream\n${bs}\nendstream`);
+    const fs=add(`<< /Type /Filespec /F (${nm}) /UF (${nm}) /EF << /F ${ef} 0 R >> /Desc (${pdfEsc(winAnsi(anexo.desc||'Dados do formulario'))}) /AFRelationship /Data >>`);
+    nomes=` /Names << /EmbeddedFiles << /Names [(${nm}) ${fs} 0 R] >> >>`;}
+  const cat=add(`<< /Type /Catalog /Pages ${pid} 0 R${nomes} >>`);
   let s='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const off=[];objs.forEach((o,i)=>{off.push(s.length);s+=`${i+1} 0 obj\n${o}\nendobj\n`;});
   const xref=s.length;s+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u;}
+/* dados do formulário guardados dentro do PDF (anexo incorporado) */
+async function pdfDadosMDO(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
+  if(s.indexOf('%PDF')<0||s.indexOf('%PDF')>1024)return null;const out=[];const re=/\/Type\s*\/EmbeddedFile\b/g;let m;
+  while((m=re.exec(s))){try{const ini=s.lastIndexOf('obj',m.index),st=s.indexOf('stream',m.index);if(ini<0||st<0)continue;const dict=s.slice(ini,st);
+    let p=st+6;if(s[p]==='\r')p++;if(s[p]==='\n')p++;let len=null;const lm=/\/Length\s+(\d+)(\s+(\d+)\s+R)?/.exec(dict);
+    if(lm&&!lm[2])len=+lm[1];else if(lm){const om=new RegExp('(?:^|[^0-9])'+lm[1]+'\\s+'+lm[3]+'\\s+obj\\s*(\\d+)').exec(s);if(om)len=+om[1];}
+    if(len==null||p+len>u.length){let e=s.indexOf('endstream',p);if(e<0)continue;while(e>p&&(s[e-1]==='\n'||s[e-1]==='\r'))e--;len=e-p;}
+    let by=u.slice(p,p+len);if(/\/Filter\s*\/FlateDecode/.test(dict))by=new Uint8Array(await new Response(new Blob([by]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());else if(/\/Filter/.test(dict))continue;
+    const j=JSON.parse(new TextDecoder().decode(by));if(j&&j.conteudo&&/^mdo-/.test(j.conteudo.formato||''))out.push(j);}catch(e){}}
+  return{dados:out,assinado:/\/ByteRange\s*\[/.test(s)};}
 /* baixar e compartilhar */
 function baixaBlob(nome,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);}
 function podeCompartilhar(nome,blob){try{if(!navigator.canShare)return null;for(const tipo of [blob.type,'text/plain']){const f=new File([blob],nome,{type:tipo});if(navigator.canShare({files:[f]}))return f;}}catch(e){}return null;}
 async function compartilha(nome,blob,texto){const f=podeCompartilhar(nome,blob);if(!f){baixaBlob(nome,blob);return 'baixado';}
   try{await navigator.share({files:[f],title:nome,text:texto});return 'compartilhado';}catch(e){if(e&&e.name==='AbortError')return 'cancelado';baixaBlob(nome,blob);return 'baixado';}}
-
+/* WhatsApp: no celular abre a folha de compartilhar (o usuário escolhe o WhatsApp); no computador baixa o arquivo e abre o WhatsApp com a mensagem */
+const ehIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const ehCelular=()=>!!(navigator.userAgentData&&navigator.userAgentData.mobile)||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||ehIOS();
+function copiaTexto(t){try{if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).then(()=>true,()=>false);}catch(e){}return Promise.resolve(false);}
+const linkWhats=msg=>'https://wa.me/?text='+encodeURIComponent(msg);
+async function enviaWhats(nome,blob,msg){const cop=copiaTexto(msg);
+  if(ehCelular()){const f=podeCompartilhar(nome,blob);if(f){const d={files:[f]};if(!ehIOS())d.text=msg;
+    try{await navigator.share(d);return{r:'compartilhado',ios:ehIOS(),copiado:await cop};}catch(e){if(e&&e.name==='AbortError')return{r:'cancelado'};}}}
+  baixaBlob(nome,blob);window.open(linkWhats(msg),'_blank','noopener');return{r:'whats-link',copiado:await cop};}
+function avisoWhats(o,nome){if(!o||o.r==='cancelado')return'';
+  if(o.r==='compartilhado')return o.ios?`Escolha o WhatsApp e a conversa. A mensagem foi copiada${o.copiado?'':' (se não colar, use o botão "Copiar a mensagem")'}: no WhatsApp, toque no campo de texto, escolha Colar e envie.`:'Escolha o WhatsApp e a conversa. Se a mensagem não aparecer junto do arquivo, toque e segure no campo de texto e escolha Colar: ela já foi copiada.';
+  return `O arquivo ${nome} foi baixado e o WhatsApp foi aberto com a mensagem pronta. Escolha a conversa, toque no clipe (ou no +), anexe o arquivo baixado e envie.`;}
 const REGIMES=['','Simples Nacional','MEI','Lucro Presumido','Lucro Real','Imune ou isenta','Outro'];
 const CAMPOS=[
  ['razao','Razão social','text','Como no cartão CNPJ.'],
@@ -270,6 +296,12 @@ function cnpjValido(c){c=String(c).replace(/\D/g,'');if(c.length!==14||/^(\d)\1+
 const dig=v=>String(v||'').replace(/\D/g,'');
 const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v);
 const codigo=h=>h.slice(0,16).toUpperCase().match(/.{4}/g).join('-');
+const TITULO_FORM={cadastro:'Formulário 1 – Dados cadastrais',setor:'Formulário 2 – Setores, atividades e funções',validacao:'Formulário 3 – Validação pelo sócio'}[MODO];
+const msgWhats=(emp,nome,cargo)=>`Empresa: ${emp||'(não informada)'}\nResponsável pelo Cadastro: ${nome||''}${cargo?', '+cargo:''}\nFormulário: ${TITULO_FORM}`;
+const caixaMsg=msg=>`<div class="note" style="margin-top:10px"><p style="margin:0 0 4px"><b>Mensagem que vai junto no WhatsApp:</b></p><pre style="white-space:pre-wrap;margin:0;font:inherit">${esc(msg)}</pre></div>`;
+async function lerArquivo(f){const buf=await f.arrayBuffer();const ini=new TextDecoder().decode(new Uint8Array(buf).slice(0,1024));
+  if(ini.includes('%PDF')){const r=await pdfDadosMDO(buf);if(!r||!r.dados.length)throw new Error('Este PDF não traz os dados do formulário. Abra o relatório em PDF gerado pelo formulário (ou o arquivo .json).');return r.dados[0];}
+  return JSON.parse(new TextDecoder().decode(buf));}
 const slug=s=>String(s||'empresa').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40).toLowerCase();
 const fdt=s=>s?new Date(s).toLocaleString('pt-BR'):'—';
 function baixa(nome,texto){const b=new Blob([texto],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
@@ -293,23 +325,25 @@ document.addEventListener('change',e=>{if(e.target.closest('#form'))salva();});
 $('#b-rasc').addEventListener('click',()=>{const d=coleta();baixa(`mdo-rascunho-${MODO}-${slug(nomeEmp(d))}.json`,JSON.stringify({formato:'mdo-rascunho-'+MODO,salvoEm:new Date().toISOString(),dados:d},null,2));});
 $('#b-abrir').addEventListener('click',()=>$('#in-abrir').click());
 $('#in-abrir').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
-  try{const j=JSON.parse(await f.text());let d;
+  try{const j=await lerArquivo(f);let d;
     if(j.formato==='mdo-rascunho-'+MODO)d=j.dados;
     else if(j.conteudo&&j.conteudo.formato==='mdo-'+MODO)d=deConteudo(j.conteudo);
     else throw new Error('formato');
     d.rok=false;repoe(d);ultimo=null;$('#saida').innerHTML='';salva();
     $('#m-rasc').textContent='Arquivo carregado. A confirmação foi desmarcada: confirme de novo antes de gerar um novo arquivo.';$('#m-rasc').className='msg warn';
   }catch(err){$('#m-rasc').textContent='Este arquivo não é um rascunho nem um arquivo de respostas deste formulário.';$('#m-rasc').className='msg bad';}});
-async function gera(conteudo,nomeArq){const hash=await sha256(canon(conteudo));ultimo={conteudo,hash};baixa(nomeArq,pacote(conteudo,hash));
-  $('#saida').innerHTML=`<div class="note info"><p style="margin:0 0 6px"><b>Arquivo gerado:</b> ${esc(nomeArq)} (verifique a pasta de downloads).</p>
+async function gera(conteudo,nomeArq){const hash=await sha256(canon(conteudo));ultimo={conteudo,hash};
+  const nmPdf=nomeArq.replace(/\.json$/,'.pdf'),pdfBlob=()=>new Blob([geraPDF(comprovanteBlocos(),nmPdf.replace(/\.pdf$/,''),{nome:nomeArq,texto:pacote(conteudo,hash),desc:'Dados do formulario para o Medidor de Desempenho Ordinario'})],{type:'application/pdf'});
+  const msg=msgWhats(conteudo.empresa?conteudo.empresa.razao:(conteudo.empresaRef||{}).nome,conteudo.responsavel.nome,conteudo.responsavel.cargo);
+  $('#saida').innerHTML=`<div class="note info"><p style="margin:0 0 6px"><b>Relatório pronto:</b> ${esc(nmPdf)}. Os dados do formulário vão guardados dentro desse PDF, junto com o código de conferência.</p>
     <p style="margin:0 0 4px">Código de conferência:</p><p class="code" style="margin:0 0 8px">${codigo(hash)}</p>
     <p class="mono" style="margin:0 0 8px">SHA-256: ${hash}</p>
-    <p style="margin:0">Gerado em ${esc(fdt(conteudo.geradoEm))}. Se precisar corrigir algo, altere o formulário e gere um novo arquivo: ele terá outro código. Se outra pessoa for usar este aparelho, toque em "Limpar o formulário" depois de enviar.</p></div>
-    <div class="row"><button class="btn" type="button" id="b-enviar">Enviar o arquivo (WhatsApp, e-mail…)</button><button class="btn sec" type="button" id="b-baixar2">Baixar de novo</button><button class="btn sec" type="button" id="b-pdf">Comprovante em PDF</button></div><p class="msg" id="m-env"></p>`;
-  const blob=()=>new Blob([pacote(conteudo,hash)],{type:'application/json'}),txtMsg=`Código de conferência: ${codigo(hash)}`;
-  $('#b-enviar').onclick=async()=>{const r=await compartilha(nomeArq,blob(),txtMsg);$('#m-env').textContent=r==='compartilhado'?'Enviado pelo aplicativo escolhido. Confira se o código de conferência foi junto na mensagem; se não, escreva-o.':r==='baixado'?'Este aparelho não permite enviar direto: o arquivo foi baixado. Anexe-o na mensagem e escreva o código de conferência.':'';};
+    <p style="margin:0">Gerado em ${esc(fdt(conteudo.geradoEm))}. Se precisar corrigir algo, altere o formulário e gere de novo: o novo relatório terá outro código. Se outra pessoa for usar este aparelho, toque em "Limpar o formulário" depois de enviar.</p></div>
+    <div class="row"><button class="btn" type="button" id="b-enviar">Enviar pelo WhatsApp</button><button class="btn sec" type="button" id="b-copiar">Copiar a mensagem</button><button class="btn sec" type="button" id="b-pdf">Baixar o relatório (PDF)</button><button class="btn sec" type="button" id="b-baixar2">Baixar só os dados (.json)</button></div><p class="msg" id="m-env"></p>${caixaMsg(msg)}`;
+  $('#b-enviar').onclick=async()=>{const o=await enviaWhats(nmPdf,pdfBlob(),msg);$('#m-env').textContent=avisoWhats(o,nmPdf);};
+  $('#b-copiar').onclick=async()=>{$('#m-env').textContent=await copiaTexto(msg)?'Mensagem copiada.':'Não foi possível copiar: selecione o texto abaixo e copie.';};
   $('#b-baixar2').onclick=()=>baixa(nomeArq,pacote(conteudo,hash));
-  $('#b-pdf').onclick=()=>{const nm=nomeArq.replace(/\.json$/,'-comprovante.pdf');baixaBlob(nm,new Blob([geraPDF(comprovanteBlocos(),nm.replace(/\.pdf$/,''))],{type:'application/pdf'}));};}
+  $('#b-pdf').onclick=()=>baixaBlob(nmPdf,pdfBlob());}
 window.addEventListener('beforeprint',()=>montaComprovante());
 $('#b-limpar').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Clique de novo para apagar tudo';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Limpar o formulário';}},4000);return;}
   delete b.dataset.arm;b.textContent='Limpar o formulário';clearTimeout(tSalva);try{localStorage.removeItem(LS);}catch(err){}repoe({});ultimo=null;$('#saida').innerHTML='';$('#erros').innerHTML='';$('#m-rasc').textContent='Formulário limpo. O rascunho deste aparelho foi apagado.';$('#m-rasc').className='msg';window.scrollTo(0,0);});
@@ -375,8 +409,8 @@ function montaComprovante(){if(!ultimo)return;const c=ultimo.conteudo;
   <p><b>Código de conferência:</b> <span style="font-family:monospace">${codigo(ultimo.hash)}</span><br><span style="font-family:monospace;font-size:11px">SHA-256: ${ultimo.hash}</span></p>${c.setores.map(setorHTML).join('')}<p>Preenchido por ${esc(c.responsavel.nome)}, ${esc(c.responsavel.cargo)} (confirmado).</p>`;}
 (function(){let d=null;try{d=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}if(d){repoe(d);$('#m-rasc').textContent='Rascunho anterior recuperado deste navegador.';}else novoSetor();})();
 function blocosSetor(s){return[{t:'h3',v:s.nome},{t:'p',v:`Empregados: ${s.efetivo??'—'} · Jornada mensal por empregado: ${s.jornada??'—'} h`},{t:'p',v:s.descricao||'(sem descrição)'},{t:'p',v:'Funções: '+((s.funcoes||[]).length?s.funcoes.map(f=>f.nome+(f.cbo?' (CBO '+f.cbo+')':'')).join('; '):'nenhuma informada')}];}
-function comprovanteBlocos(){const c=ultimo.conteudo;return[{t:'h1',v:'Comprovante do formulário 2 · setores e funções'},{t:'p',v:`Empresa: ${c.empresaRef.nome}${c.empresaRef.cnpj?' · CNPJ '+c.empresaRef.cnpj:''}`},{t:'p',v:`Medidor de Desempenho Ordinário · formulário versão ${c.versaoFormulario} · gerado em ${fdt(c.geradoEm)}`},
-  {t:'p',b:1,v:'Código de conferência: '+codigo(ultimo.hash)},{t:'mono',v:'SHA-256: '+ultimo.hash},{t:'h2',v:'Setores, atividades e funções'},...c.setores.flatMap(blocosSetor),
+function comprovanteBlocos(){const c=ultimo.conteudo;return[{t:'h1',v:'Relatório do formulário 2 · setores e funções'},{t:'p',v:`Empresa: ${c.empresaRef.nome}${c.empresaRef.cnpj?' · CNPJ '+c.empresaRef.cnpj:''}`},{t:'p',v:`Medidor de Desempenho Ordinário · formulário versão ${c.versaoFormulario} · gerado em ${fdt(c.geradoEm)}`},
+  {t:'p',b:1,v:'Código de conferência: '+codigo(ultimo.hash)},{t:'mono',v:'SHA-256: '+ultimo.hash},{t:'small',v:'Este PDF leva anexado o arquivo de dados do formulário, que o Medidor importa. Não edite nem salve este PDF por outro programa antes de enviá-lo.'},{t:'h2',v:'Setores, atividades e funções'},...c.setores.flatMap(blocosSetor),
   {t:'p',v:`Preenchido por ${c.responsavel.nome}, ${c.responsavel.cargo}, que confirmou que as descrições e as funções correspondem ao trabalho que esses setores realmente executam.`}];}
 
 
